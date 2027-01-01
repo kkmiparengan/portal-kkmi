@@ -23,24 +23,16 @@ jobs:
           packages: platform-tools platforms;android-34 build-tools;34.0.0
           accept-android-sdk-licenses: true
 
+      - name: Setup Gradle Wrapper
+        run: gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
 
       - name: Build Debug APK
-        id: build_apk
-        run: |
-          set -o pipefail
-          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
-
-      - name: Show Error Summary
-        if: failure()
-        run: |
-          grep -n -C 5 -E "FAILURE:|Caused by:|Could not|error:|Execution failed" build.log | tail -n 60 || tail -n 60 build.log
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
-        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Portal-KKM-APK
